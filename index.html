@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galería de reposo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sala de museo de noche, silenciosa y elegante.
+   IDEA: la pintura llena toda la pared; su cartela y la firma original flotan sobre ella.
+   PICTURE: la obra a pantalla completa, con un acercamiento muy lento.
+   COLOUR and TYPE: negro cálido, marfil y un acento dorado; Cormorant Garamond.
+   LAYOUT: obra de borde a borde, cartela abajo a la izquierda, máxima arriba a la derecha. */
+:root{color-scheme:dark;--bg:#0b0a09;--ink:#f3ede2;--soft:#d2c7b4;--gold:#d8b46a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden}
+body{font:400 clamp(15px,1.25vw,24px)/1.45 "Cormorant Garamond",Georgia,serif;cursor:none;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 18px rgba(0,0,0,.55)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:fixed;inset:0;overflow:hidden}
+.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.0);transition:opacity 2.4s ease}
+.art.on{opacity:1;animation:breathe 34s ease-out forwards}
+@keyframes breathe{to{transform:scale(1.045)}}
+.card{position:absolute;inset:0;display:grid;place-items:center;text-align:center;opacity:0;transition:opacity 2.4s;
+  background:radial-gradient(ellipse at 50% 42%,#3b2d17 0%,#17120b 45%,#0b0a09 80%)}
+.card.on{opacity:1}
+.card .in{max-width:58vw}
+.card img{height:22vh;max-width:50vw;filter:invert(1) drop-shadow(0 4px 16px rgba(0,0,0,.6));opacity:.95}
+.card h2{margin:3vh 0 0;font-weight:500;font-size:clamp(24px,2.3vw,46px)}
+.card p{margin:1.6vh auto 0;max-width:44ch;color:var(--soft)}
+.card .q{color:var(--ink);font-style:italic;font-size:1.25em}
+.card .note{font-size:.72em;opacity:.7;margin-top:3vh}
+#shadeL{position:fixed;left:0;bottom:0;width:70vw;height:60vh;background:radial-gradient(ellipse at 0% 100%,rgba(0,0,0,.78) 0%,rgba(0,0,0,.5) 38%,transparent 72%);pointer-events:none}
+#shadeR{position:fixed;right:0;top:0;width:50vw;height:48vh;background:radial-gradient(ellipse at 100% 0%,rgba(0,0,0,.72) 0%,rgba(0,0,0,.42) 40%,transparent 74%);pointer-events:none}
+</style>
+<div id="stage"></div>
+<div id="shadeL"></div><div id="shadeR"></div>
+
+<style>
+#label{position:fixed;left:4vw;bottom:5vh;width:52vw;transition:opacity 1.2s}
+#label .t{font-size:clamp(22px,2vw,40px);font-style:italic;font-weight:500;line-height:1.1;text-wrap:balance}
+#label .m{color:var(--soft);font-size:.85em;margin-top:.3em}
+#label .sig{display:block;height:clamp(56px,9vh,110px);max-width:30vw;width:auto;margin:1.4vh 0 1vh;filter:invert(1) drop-shadow(0 2px 6px rgba(0,0,0,.9)) drop-shadow(0 0 14px rgba(0,0,0,.6))}
+#label .q{max-width:58ch;border-left:2px solid var(--gold);padding-left:.8em}
+#label .q small{display:block;color:var(--soft);font-size:.78em;margin-top:.15em}
+</style>
+<div id="label"></div>
+
+<style>
+#maxim{position:fixed;right:4vw;top:7vh;width:30vw;text-align:right;transition:opacity 1.6s}
+#maxim .mk{font-size:clamp(44px,4.2vw,84px);line-height:.5;color:var(--gold);display:block;height:.45em}
+#maxim blockquote{margin:0;font-size:clamp(20px,1.75vw,36px);font-style:italic;line-height:1.28;text-wrap:balance}
+#maxim .who{margin-top:.7em;color:var(--gold);font-size:.95em;font-weight:600}
+#maxim .src{color:var(--soft);font-size:.78em}
+</style>
+<aside id="maxim"></aside>
+
+<style>
+#foot{position:fixed;right:4vw;bottom:4vh;text-align:right;color:var(--soft);font-size:.7em;line-height:1.5}
+#dots{display:flex;gap:6px;justify-content:flex-end;margin-bottom:.8em;opacity:.7}
+#dots i{width:6px;height:6px;border-radius:50%;background:var(--soft);opacity:.4}
+#dots i.on{background:var(--gold);opacity:1}
+#hint{transition:opacity 1s}
+#credit{opacity:.6}
+#paused{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:.4em 1em;border:1px solid var(--gold);color:var(--gold);background:rgba(0,0,0,.6);opacity:0;transition:opacity .4s}
+#paused.on{opacity:1}
+</style>
+<footer id="foot"><div id="dots"></div><div id="now"></div><div id="hint">◀ ▶ cambiar obra · ▲ otra máxima · ▼ música · OK pausa</div><div id="credit">Obras, firmas y grabaciones: Wikimedia Commons, dominio público</div></footer>
+<style>
+#now{color:var(--ink);font-style:italic;margin-bottom:.3em;min-height:1.2em;transition:opacity 1s}
+#now b{color:var(--gold);font-style:normal;font-weight:600}
+</style>
+<div id="paused">En pausa</div>
+
+<script>
+{
+const A=[
+ {img:"img/monet_impresion.jpg",t:"Impresión, sol naciente",m:"1872 · Óleo sobre lienzo · Musée Marmottan Monet, París",sig:"monet",q:"Este cuadro le dio nombre al impresionismo: un crítico usó su título para burlarse del grupo, y el nombre se quedó para siempre."},
+ {img:"img/vangogh_noche.jpg",t:"La noche estrellada",m:"1889 · Óleo sobre lienzo · MoMA, Nueva York",sig:"vangogh",q:"«¿Qué sería de la vida si no tuviéramos el valor de intentar algo?»",s:"Carta a su hermano Theo, 1881"},
+ {img:"img/davinci_monalisa.jpg",t:"La Gioconda",m:"c. 1503–1519 · Óleo sobre tabla · Museo del Louvre, París",sig:"davinci",q:"«Así como un día bien empleado da un dulce sueño, una vida bien empleada da una dulce muerte.»",s:"Códice Trivulziano"},
+ {img:"img/miguelangel_adan.jpg",t:"La creación de Adán",m:"c. 1512 · Fresco · Capilla Sixtina, Vaticano",sig:"miguelangel",q:"Pintó la bóveda de la Capilla Sixtina entre 1508 y 1512, de pie sobre un andamio y mirando hacia arriba durante cuatro años."},
+ {img:"img/vermeer_perla.jpg",t:"La joven de la perla",m:"c. 1665 · Óleo sobre lienzo · Mauritshuis, La Haya",sig:"vermeer",q:"No es el retrato de una persona concreta: es un «tronie», una figura imaginaria con un turbante exótico. De Vermeer se conservan apenas unas 35 pinturas."},
+ {img:"img/rembrandt_ronda.jpg",t:"La ronda de noche",m:"1642 · Óleo sobre lienzo · Rijksmuseum, Ámsterdam",sig:"rembrandt",q:"En realidad es una escena de día: el barniz se oscureció tanto con los siglos que todos acabaron creyendo que era de noche."},
+ {img:"img/munch_grito.jpg",t:"El grito",m:"1893 · Óleo, témpera y pastel sobre cartón · Galería Nacional, Oslo",sig:"munch",q:"«Sentí un grito infinito que atravesaba la naturaleza.»",s:"Edvard Munch, sobre el atardecer que inspiró el cuadro"},
+ {img:"img/monet_nenufares.jpg",t:"Nenúfares",m:"1906 · Óleo sobre lienzo · Art Institute of Chicago",sig:"monet",q:"Pintó unas 250 versiones de los nenúfares del estanque de su jardín en Giverny, durante casi treinta años."},
+ {img:"img/vangogh_girasoles.jpg",t:"Los girasoles",m:"1888 · Óleo sobre lienzo · National Gallery, Londres",sig:"vangogh",q:"Pintó esta serie para decorar el cuarto de su amigo Paul Gauguin en la Casa Amarilla de Arlés."},
+ {img:"img/davinci_anunciacion.jpg",t:"La Anunciación",m:"c. 1472–1475 · Óleo y temple sobre tabla · Galería Uffizi, Florencia",sig:"davinci",q:"Es una de sus primeras obras: la pintó cuando todavía era aprendiz en el taller de Verrocchio."},
+ {img:"img/miguelangel_tondo.jpg",t:"Tondo Doni — La Sagrada Familia",m:"c. 1505–1506 · Temple sobre tabla · Galería Uffizi, Florencia",sig:"miguelangel",q:"Es la única pintura sobre tabla terminada que se conserva con certeza de su mano; él se consideraba ante todo escultor."},
+ {img:"img/vermeer_delft.jpg",t:"Vista de Delft",m:"c. 1660–1661 · Óleo sobre lienzo · Mauritshuis, La Haya",sig:"vermeer",q:"El escritor Marcel Proust la consideraba «el cuadro más bello del mundo»."},
+ {img:"img/rembrandt_autorretrato.jpg",t:"Autorretrato con dos círculos",m:"c. 1665–1669 · Óleo sobre lienzo · Kenwood House, Londres",sig:"rembrandt",q:"Se pintó a sí mismo unas 40 veces al óleo, desde joven hasta la vejez: es casi una autobiografía en pintura."},
+ {img:"img/munch_danza.jpg",t:"La danza de la vida",m:"1899–1900 · Óleo sobre lienzo · Galería Nacional, Oslo",sig:"munch",q:"Forma parte de su «Friso de la vida», una serie de cuadros sobre el amor, la angustia y la muerte."},
+ {img:"img/monet_sombrilla.jpg",t:"Mujer con sombrilla — Madame Monet y su hijo",m:"1875 · Óleo sobre lienzo · National Gallery of Art, Washington",sig:"monet",q:"Pintaba al aire libre para atrapar la luz de un instante: la brisa se ve en el velo, en la hierba y en las nubes."},
+ {img:"img/vangogh_trigal.jpg",t:"Campo de trigo con cipreses",m:"1889 · Óleo sobre lienzo · Metropolitan Museum of Art, Nueva York",sig:"vangogh",q:"Lo pintó en Saint-Rémy. En sus cartas decía que los cipreses eran tan bellos de línea y proporción como un obelisco egipcio."},
+ {img:"img/davinci_cena.jpg",t:"La última cena",m:"1495–1498 · Témpera y óleo sobre yeso · Santa Maria delle Grazie, Milán",sig:"davinci",q:"La pintó sobre un muro con una técnica experimental que empezó a deteriorarse pocos años después de terminarla."},
+ {img:"img/vangogh_autorretrato.jpg",t:"Autorretrato",m:"1887 · Óleo sobre cartón · Art Institute of Chicago",sig:"vangogh",q:"Pintó más de 35 autorretratos, muchas veces porque no podía pagar modelos."},
+ {img:"img/davinci_armino.jpg",t:"La dama del armiño",m:"c. 1489–1491 · Óleo sobre tabla · Museo Czartoryski, Cracovia",sig:"davinci",q:"Sus cuadernos conservan unas 7.000 páginas de inventos, anatomía y observaciones de la naturaleza."}
+];
+const SIGNAME={monet:"Claude Monet",vangogh:"Vincent van Gogh",davinci:"Leonardo da Vinci",miguelangel:"Miguel Ángel",rembrandt:"Rembrandt",munch:"Edvard Munch",vermeer:"Johannes Vermeer"};
+const M=[
+ ["Quien tiene un porqué para vivir puede soportar casi cualquier cómo.","Friedrich Nietzsche","Crepúsculo de los ídolos"],
+ ["Sin música, la vida sería un error.","Friedrich Nietzsche","Crepúsculo de los ídolos"],
+ ["Lo que no me mata me hace más fuerte.","Friedrich Nietzsche","Crepúsculo de los ídolos"],
+ ["No es que tengamos poco tiempo, sino que perdemos mucho.","Séneca","Sobre la brevedad de la vida"],
+ ["Sufrimos más en la imaginación que en la realidad.","Séneca","Cartas a Lucilio"],
+ ["Mientras enseñamos, aprendemos.","Séneca","Cartas a Lucilio"],
+ ["Una vida sin examen no merece ser vivida.","Sócrates","En la Apología de Platón"],
+ ["Lo que no sé, tampoco creo saberlo.","Sócrates","En la Apología de Platón"],
+ ["Todos los hombres desean por naturaleza saber.","Aristóteles","Metafísica"],
+ ["Una golondrina no hace verano, ni tampoco un solo día feliz hace dichoso al hombre.","Aristóteles","Ética a Nicómaco"],
+ ["El alma se tiñe del color de sus pensamientos.","Marco Aurelio","Meditaciones"],
+ ["La mejor venganza es no parecerse a quien te hizo daño.","Marco Aurelio","Meditaciones"],
+ ["Un viaje de mil leguas comienza con un solo paso.","Lao-Tse","Tao Te Ching"],
+ ["Conocer a los demás es inteligencia; conocerse a sí mismo es sabiduría.","Lao-Tse","Tao Te Ching"],
+ ["Todo lo excelso es tan difícil como raro.","Baruch Spinoza","Ética"],
+ ["No burlarse, no lamentarse, no detestar, sino comprender.","Baruch Spinoza","Tratado político"],
+ ["El hombre ha nacido libre, y en todas partes se encuentra encadenado.","Jean-Jacques Rousseau","El contrato social"],
+ ["Vivir no es respirar, es obrar.","Jean-Jacques Rousseau","Emilio"],
+ ["Dos cosas llenan el ánimo de admiración siempre nueva: el cielo estrellado sobre mí y la ley moral en mí.","Immanuel Kant","Crítica de la razón práctica"],
+ ["¡Atrévete a saber! Ten el valor de servirte de tu propio entendimiento.","Immanuel Kant","¿Qué es la Ilustración?"],
+ ["El hombre está condenado a ser libre.","Jean-Paul Sartre","El existencialismo es un humanismo"],
+ ["El infierno son los otros.","Jean-Paul Sartre","A puerta cerrada"],
+ ["En medio del invierno aprendí por fin que había en mí un verano invencible.","Albert Camus","Retorno a Tipasa"],
+ ["Hay que imaginarse a Sísifo feliz.","Albert Camus","El mito de Sísifo"],
+ ["Una sola chispa puede incendiar toda la pradera.","Mao Zedong","Carta de 1930"],
+ ["El comienzo es la parte más importante de toda obra.","Platón","La República"],
+ ["Pienso, luego existo.","René Descartes","Discurso del método"],
+ ["Para buscar la verdad es preciso dudar, una vez en la vida, de todas las cosas tanto como sea posible.","René Descartes","Principios de la filosofía"],
+ ["Leer buenos libros es como conversar con las personas más distinguidas de los siglos pasados.","René Descartes","Discurso del método"],
+ ["El talento alcanza un blanco que nadie más puede alcanzar; el genio, uno que nadie más puede ver.","Arthur Schopenhauer","El mundo como voluntad y representación"],
+ ["Cada uno toma los límites de su propio campo de visión por los límites del mundo.","Arthur Schopenhauer","Parerga y paralipómena"],
+ ["La riqueza es como el agua del mar: cuanto más se bebe, más sed da.","Arthur Schopenhauer","Parerga y paralipómena"],
+ ["La imaginación es más importante que el conocimiento.","Albert Einstein","Entrevista, 1929"],
+ ["La vida es como andar en bicicleta: para mantener el equilibrio hay que seguir avanzando.","Albert Einstein","Carta a su hijo Eduard, 1930"],
+ ["El eterno misterio del mundo es que sea comprensible.","Albert Einstein","Física y realidad, 1936"]
+];
+const ART_MS=30000, MAX_MS=45000;
+const $=id=>document.getElementById(id), stage=$('stage'), label=$('label'), maxim=$('maxim'), dots=$('dots');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sigImg=(k,cls)=>`<img class="${cls}" src="firmas/${k}.svg" alt="Firma de ${esc(SIGNAME[k])}">`;
+let i=0, mi=-1, paused=false, tArt, tMax;
+dots.innerHTML=A.map(()=>'<i></i>').join('');
+const pre=k=>{const a=A[k%A.length]; if(a.img){const im=new Image(); im.src=a.img}};
+function show(k){
+  i=(k+A.length)%A.length; const a=A[i];
+  const old=[...stage.children]; let el;
+  if(a.card){el=document.createElement('div');el.className='card';
+    el.innerHTML=`<div class="in">${sigImg(a.sig,'')}<h2>${esc(a.name)}</h2><p class="q">${esc(a.q)}</p>${a.s?`<p>${esc(a.s)}</p>`:''}<p>${esc(a.i)}</p><p class="note">${esc(a.note)}</p></div>`;
+  }else{el=document.createElement('img');el.className='art';el.alt=a.t;el.src=a.img}
+  stage.appendChild(el);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
+  old.forEach(o=>{o.classList.remove('on');setTimeout(()=>o.remove(),2600)});
+  label.style.opacity=0;
+  setTimeout(()=>{
+    label.innerHTML=a.card?'':`<div class="t">${esc(a.t)}</div><div class="m">${esc(a.m)}</div>${sigImg(a.sig,'sig')}<div class="q">${esc(a.q)}${a.s?`<small>${esc(a.s)}</small>`:''}</div>`;
+    label.style.opacity=1;},1000);
+  [...dots.children].forEach((d,n)=>d.classList.toggle('on',n===i));
+  pre(i+1);
+  clearTimeout(tArt); if(!paused) tArt=setTimeout(()=>show(i+1),ART_MS);
+}
+function nextMaxim(){
+  let n; do{n=Math.floor(Math.random()*M.length)}while(n===mi&&M.length>1); mi=n;
+  const [q,w,s]=M[n]; maxim.style.opacity=0;
+  setTimeout(()=>{maxim.innerHTML=`<span class="mk">“</span><blockquote>${esc(q)}</blockquote><div class="who">— ${esc(w)}</div><div class="src">${esc(s)}</div>`;maxim.style.opacity=1},1000);
+  clearTimeout(tMax); if(!paused) tMax=setTimeout(nextMaxim,MAX_MS);
+}
+function togglePause(){
+  paused=!paused; $('paused').classList.toggle('on',paused);
+  if(paused){clearTimeout(tArt);clearTimeout(tMax)}else{tArt=setTimeout(()=>show(i+1),ART_MS);tMax=setTimeout(nextMaxim,MAX_MS);setTimeout(()=>$('paused').classList.remove('on'),900)}
+}
+const TR=[
+ {src:"musica/aria.mp3",t:"Aria — Variaciones Goldberg, BWV 988",p:"Kimiko Ishizaka, piano"},
+ {src:"musica/preludio.mp3",t:"Preludio en do mayor — El clave bien temperado, BWV 846",p:"Kimiko Ishizaka, piano"}
+];
+const au=new Audio(); au.preload='auto'; let ti=0, musicOn=false, started=false;
+const now=$('now');
+const showNow=()=>{now.innerHTML=musicOn?`♪ <b>Bach</b> · ${esc(TR[ti].t)} · ${esc(TR[ti].p)}`:'♪ Pulsa ▼ para escuchar a Bach'};
+function load(n){ti=(n+TR.length)%TR.length; au.src=TR[ti].src; showNow()}
+function fadeTo(v,ms,cb){const s=au.volume,t0=performance.now();const st=t=>{const k=Math.min(1,(t-t0)/ms);au.volume=s+(v-s)*k;k<1?requestAnimationFrame(st):cb&&cb()};requestAnimationFrame(st)}
+function musicPlay(){au.volume=0;const p=au.play();musicOn=true;showNow();if(p&&p.catch)p.catch(()=>{musicOn=false;showNow()});fadeTo(.55,2500)}
+function musicToggle(){if(musicOn){fadeTo(0,800,()=>au.pause());musicOn=false;showNow()}else musicPlay()}
+au.addEventListener('ended',()=>{load(ti+1);au.play().catch(()=>{})});
+load(0);
+const firstGesture=()=>{if(started)return;started=true;musicPlay()};
+let hintT; const wake=()=>{$('hint').style.opacity=1;clearTimeout(hintT);hintT=setTimeout(()=>$('hint').style.opacity=0,6000)};
+document.addEventListener('keydown',e=>{
+  const k=e.key, c=e.keyCode; wake();
+  if(k==='ArrowDown'||c===40){started=true;musicToggle();e.preventDefault();return}
+  firstGesture();
+  if(k==='ArrowRight'||c===39){show(i+1);e.preventDefault()}
+  else if(k==='ArrowLeft'||c===37){show(i-1);e.preventDefault()}
+  else if(k==='ArrowUp'||c===38){nextMaxim();e.preventDefault()}
+  else if(k==='Enter'||k===' '||c===13){togglePause();e.preventDefault()}
+});
+document.addEventListener('click',()=>{wake();firstGesture();const d=document.documentElement;try{if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(()=>{})}catch(_){}});
+show(0); nextMaxim(); wake();
+au.volume=0; const ap=au.play(); if(ap&&ap.then) ap.then(()=>{started=true;musicOn=true;showNow();fadeTo(.55,2500)}).catch(()=>{});
+}
+</script>
+</body>
+</html>
